@@ -1,0 +1,8 @@
+{
+  "name": "qrcode-generator",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
