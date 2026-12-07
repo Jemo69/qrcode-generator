@@ -76,10 +76,27 @@ export async function renderQr(
   text: string,
   options: QrOptions,
 ): Promise<void> {
-  const pixels = canvasSize(options.modules);
+  // Size the backing store to an integer number of modules per pixel so
+  // nearest-neighbour scaling keeps every module edge crisp at any width.
+  const units = options.modules + MARGIN * 2;
+  const target = canvasSize(options.modules);
+  const frame = canvas.parentElement;
+  const stage = frame?.parentElement;
+  let available = target;
+  if (frame && stage) {
+    const style = getComputedStyle(frame);
+    const inset =
+      parseFloat(style.paddingLeft) +
+      parseFloat(style.paddingRight) +
+      parseFloat(style.borderLeftWidth) +
+      parseFloat(style.borderRightWidth);
+    available = Math.max(units, Math.min(target, stage.clientWidth - inset));
+  }
+  const scale = Math.max(1, Math.floor(available / units));
+  const pixels = scale * units;
   canvas.width = pixels;
   canvas.height = pixels;
-  const settings = qrOptions(options);
+  const settings = { ...qrOptions(options), width: pixels };
   await QRCode.toCanvas(canvas, text, settings);
   if (options.logoImage) drawLogo(canvas, options.logoImage, options.modules);
 }

@@ -26,3 +26,4 @@ vite.config.ts.timestamp-*
 # Local database and uploaded logos
 /data
 /static/logos/custom
+.env*

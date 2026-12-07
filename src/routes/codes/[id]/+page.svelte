@@ -88,20 +88,24 @@
 	}
 </script>
 
-<h1>QR code {code.id}</h1>
-<p class="hint">{code.label} · created {new Date(code.created_at).toLocaleString()}</p>
+<div class="masthead">
+	<h1>{code.label}</h1>
+	<p>QR code · {code.id} · created {new Date(code.created_at).toLocaleString()}</p>
+</div>
 
 <div class="grid">
-	<section class="panel">
-		<div class="qr-frame"><canvas class="qr" bind:this={canvas}></canvas></div>
-		<div class="actions">
-			<button onclick={() => { if (canvas) downloadPng(canvas, `qrcode-${code.id}.png`); recordLocalDownload(); }}>Download PNG</button>
-			<button onclick={() => { saveSvg(); recordLocalDownload(); }}>Download SVG</button>
-			<button class="secondary" onclick={copyLink}>Copy short link</button>
+	<section class="panel stage">
+		<div class="stage-body">
+			<div class="qr-frame"><canvas class="qr" bind:this={canvas}></canvas></div>
+			<div class="actions">
+				<button onclick={() => { if (canvas) downloadPng(canvas, `qrcode-${code.id}.png`); recordLocalDownload(); }}>Download PNG</button>
+				<button class="secondary" onclick={() => { saveSvg(); recordLocalDownload(); }}>Download SVG</button>
+				<button class="secondary" onclick={copyLink}>Copy short link</button>
+			</div>
+			{#if message}
+				<p class="hint">{message}</p>
+			{/if}
 		</div>
-		{#if message}
-			<p class="hint">{message}</p>
-		{/if}
 	</section>
 
 	<section class="panel">

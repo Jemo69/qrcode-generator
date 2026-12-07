@@ -17,8 +17,10 @@
 	}
 </script>
 
-<h1>QR codes</h1>
-<p class="hint">Every code has its own ID and short link. Scan counts come from the server.</p>
+<div class="masthead">
+	<h1>QR codes</h1>
+	<p>Every code has its own ID, short link, and scan count. Open one to download its files or read its history.</p>
+</div>
 
 <div class="stat-grid">
 	<div class="card"><strong>{data.overview.codes}</strong><span>QR codes</span></div>
@@ -30,7 +32,8 @@
 {#if data.codes.length === 0}
 	<p class="hint">No codes yet. Create one in the generator.</p>
 {:else}
-	<div class="card">
+	<section class="panel">
+		<div class="table-scroll">
 		<table>
 			<thead>
 				<tr><th>Label</th><th>ID</th><th>Type</th><th>Campaign</th><th>Scans</th><th>Created</th></tr>
@@ -38,8 +41,8 @@
 			<tbody>
 				{#each data.codes as code}
 					<tr>
-						<td><a href={`/codes/${code.id}`}>{code.label}</a></td>
-						<td><code>{code.id}</code></td>
+						<td><a href={`/codes/${code.id}`} title={code.label}>{code.label}</a></td>
+						<td><a href={`/codes/${code.id}`}><code>{code.id}</code></a></td>
 						<td>{code.type}</td>
 						<td>{code.campaign_name ?? 'None'}</td>
 						<td>{code.scans}</td>
@@ -48,14 +51,17 @@
 				{/each}
 			</tbody>
 		</table>
-	</div>
+		</div>
+		<p class="hint scroll-hint">Swipe the table sideways to see all columns.</p>
+	</section>
 {/if}
 
-<h3>Recent scans</h3>
+<h2 class="section-title">Recent scans</h2>
 {#if data.recent.length === 0}
 	<p class="hint">No scans yet.</p>
 {:else}
-	<div class="card">
+	<section class="panel">
+		<div class="table-scroll">
 		<table>
 			<thead><tr><th>Code</th><th>Label</th><th>When</th></tr></thead>
 			<tbody>
@@ -68,30 +74,44 @@
 				{/each}
 			</tbody>
 		</table>
-	</div>
+		</div>
+		<p class="hint scroll-hint">Swipe the table sideways to see all columns.</p>
+	</section>
 {/if}
 
-<h3>Local stats</h3>
-<button class="secondary" onclick={() => (showLocal = !showLocal)}>
+<section class="panel">
+	<h2>Local stats</h2>
+	<button class="secondary" onclick={() => (showLocal = !showLocal)}>
 	{showLocal ? 'Hide local stats' : 'Show local stats'}
 </button>
 {#if showLocal}
+	<div class="local-stats">
 	<div class="stat-grid">
 		<div class="card"><strong>{local.generated}</strong><span>Generated in this browser</span></div>
 		<div class="card"><strong>{local.downloads}</strong><span>Downloads in this browser</span></div>
 	</div>
-	<h4>By type</h4>
-	<ul>
-		{#each Object.entries(local.byType) as [type, count]}
-			<li>{type}: {count}</li>
-		{/each}
-	</ul>
-	<h4>Recent generations</h4>
-	<ul>
-		{#each local.history as item}
-			<li>{item.type}: {item.preview} · {new Date(item.time).toLocaleString()}</li>
-		{/each}
-	</ul>
+	<h3>By type</h3>
+	{#if Object.keys(local.byType).length}
+		<ul>
+			{#each Object.entries(local.byType) as [type, count]}
+				<li>{type}: {count}</li>
+			{/each}
+		</ul>
+	{:else}
+		<p class="hint">Nothing yet.</p>
+	{/if}
+	<h3>Recent generations</h3>
+	{#if local.history.length}
+		<ul>
+			{#each local.history as item}
+				<li>{item.type}: {item.preview} · {new Date(item.time).toLocaleString()}</li>
+			{/each}
+		</ul>
+	{:else}
+		<p class="hint">Nothing yet.</p>
+	{/if}
 	<button class="danger" onclick={clear}>Clear stats</button>
 	<p class="hint">These counts live in localStorage only. No server or personal data involved.</p>
-{/if}
+	</div>
+	{/if}
+</section>
