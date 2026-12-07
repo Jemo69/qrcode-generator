@@ -1,45 +1,45 @@
-# QR Code Generator
+# QR Code Generator (SvelteKit + Vercel)
 
-A static, browser-only QR code generator. No backend, no accounts, no data sent anywhere.
+Full-stack SvelteKit app that creates QR codes with an ID, logs each scan, and redirects the scanner. Campaigns group codes under one redirect link. Codes without a campaign redirect to their own link.
 
 ## Features
 
-- Live QR preview as you type.
 - Five content types: URL, plain text, WiFi, email, phone.
-- Custom foreground/background colours, size (21–177 modules), and error correction (L/M/Q/H).
-- Download as PNG or SVG.
-- Optional church logo upload: overlays in the centre with a white padding ring. Error correction automatically switches to **H** while a logo is present, then restores your choice when the logo is removed. Replace or remove the logo at any time. The SVG download embeds the logo too.
-- Local stats stored in `localStorage`: total generated, downloads, breakdown by type, and recent generation history (last 25). Includes a **Clear stats** button.
-
-No church logo is bundled. An existing RCCG The Praise House logo file was not found in `/home/jemo/projects/church_things`, so the site ships with upload only and a clear placeholder message. Upload your own logo to use it.
+- Foreground and background colours, size (21 to 177 modules), error correction L/M/Q/H.
+- PNG and SVG export. SVG embeds the logo when one is used.
+- Logo upload only. No artwork is bundled: upload whatever you want imprinted. A logo forces error correction H for scannability.
+- Each code gets a short ID and a `/r/<id>` link. Scanning logs an anonymous visitor ID from a cookie, then redirects to the campaign or code link. Non-URL codes show their content on a handoff page.
+- Campaigns with scan counts, per-code scan counts, recent scans, and browser-local generation stats with a clear button.
+- Turso (libSQL) database. SvelteKit 3 env vars are declared in `src/env.ts`. Local development reads `.env.local`; without it the app falls back to `file:data/qr.sqlite`.
 
 ## Run locally
 
-No build step is needed. Serve the folder with any static server:
-
 ```bash
 cd /home/jemo/projects/qrcode-generator
-python3 -m http.server 8642 --bind 127.0.0.1
+bun install
+bun run dev
 ```
 
-Then open <http://127.0.0.1:8642/>.
+Open the URL Vite prints, usually http://localhost:5173. This repo has `.env.local` with the Turso URL and token for development. The file is gitignored. Without those variables the app falls back to `data/qr.sqlite`.
 
-## Files
+## Vercel
 
-| Path | Purpose |
-| --- | --- |
-| `index.html` | Page structure and controls |
-| `styles.css` | Layout and styling |
-| `app.js` | Generation, logo overlay, downloads, and stats |
-| `vendor/qrcode.js` | Self-contained browser bundle of `qrcode@1.5.4` |
-| `package.json`, `bun.lock` | Dependency bookkeeping (source library for the bundle) |
+`@sveltejs/adapter-vercel` is configured. Set these environment variables in the Vercel project:
 
-To rebuild the vendored bundle after changing the QR library version:
+- `TURSO_DATABASE_URL`: `libsql://qrcode-generator-jemo69.aws-us-west-2.turso.io`
+- `TURSO_AUTH_TOKEN`: token from `turso db tokens create qrcode-generator`
+
+Run deployment with Vercel CLI from this folder. No deploy is performed by this repo by default.
+
+## Checks
 
 ```bash
-bunx esbuild node_modules/qrcode/lib/browser.js --bundle --format=iife --global-name=QRCode --outfile=vendor/qrcode.js
+bun run check
+bun run build
 ```
 
 ## Privacy
 
-Stats are saved in the browser's `localStorage` under `qrcode-generator:stats:v1`. Only counts, type, a truncated content preview, and timestamps are stored locally. There is no server and no personal data collection.
+Scan logs record a random visitor ID in an HTTP-only cookie, a timestamp, and the code ID. No IP address, user agent, or personal data is stored. Browser-local stats stay in `localStorage`.
+
+See CONTEXT.md for decisions and open items.
