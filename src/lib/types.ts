@@ -38,6 +38,7 @@ export interface Code {
   ec: EcLevel;
   logo: LogoChoice;
   logo_url: string | null;
+  tracked: number;
   created_at: number;
   scans: number;
   last_scan_at: number | null;

@@ -24,7 +24,8 @@ export const actions: Actions = {
 		const type = String(data.get('type') ?? '') as CodeType;
 		const content = String(data.get('content') ?? '').trim();
 		const label = String(data.get('label') ?? '').trim();
-		const campaignId = String(data.get('campaignId') ?? '') || null;
+		const tracked = String(data.get('tracked') ?? '1') !== '0';
+		const campaignId = tracked ? String(data.get('campaignId') ?? '') || null : null;
 
 		if (!TYPES.includes(type)) return fail(400, { message: 'Choose a valid type.' });
 		if (!content) return fail(400, { message: 'Enter content or a URL first.' });
@@ -78,7 +79,8 @@ export const actions: Actions = {
 			modules,
 			ec,
 			logo,
-			logoUrl
+			logoUrl,
+			tracked
 		});
 		redirect(303, `/codes/${code.id}`);
 	}

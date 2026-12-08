@@ -1,10 +1,21 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
-	import { canvasSize, directContent, effectiveEc, loadImage, renderQr } from '../lib/qr';
-	import { recordLocalGeneration } from '../lib/localStats';
+	import {
+		canvasSize,
+		directContent,
+		downloadPng,
+		downloadSvg,
+		effectiveEc,
+		loadImage,
+		renderQr,
+		renderSvg
+	} from '../lib/qr';
+	import { recordLocalDownload, recordLocalGeneration } from '../lib/localStats';
 	import type { CodeType, EcLevel, LogoChoice } from '../lib/types';
 
 	let { data, form }: PageProps = $props();
+
+	let tracked = $state(true);
 
 	let type = $state<CodeType>('url');
 	let values = $state<Record<string, string>>({ url: '', text: '', email: '', phone: '' });
@@ -82,6 +93,25 @@
 		recordLocalGeneration(type, payload ?? '');
 	}
 
+	async function saveDirectSvg() {
+		if (!payload) return;
+		try {
+			const svg = await renderSvg(payload, options, customDataUrl);
+			downloadSvg(svg, 'qrcode.svg');
+			recordLocalGeneration(type, payload);
+			recordLocalDownload();
+		} catch (cause) {
+			previewError = String(cause);
+		}
+	}
+
+	function saveDirectPng() {
+		if (!previewCanvas || !payload) return;
+		downloadPng(previewCanvas, 'qrcode.png');
+		recordLocalGeneration(type, payload);
+		recordLocalDownload();
+	}
+
 	async function chooseLogo(event: Event) {
 		const input = event.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
@@ -114,6 +144,7 @@
 			<input type="hidden" name="bg" value={bg} />
 			<input type="hidden" name="modules" value={modules} />
 			<input type="hidden" name="ec" value={effectiveEc(options)} />
+			<input type="hidden" name="tracked" value={tracked ? '1' : '0'} />
 
 			{#if form && 'message' in form && form.message}
 				<p class="error">{form.message}</p>
@@ -134,16 +165,31 @@
 					<input id="label" name="label" type="text" placeholder="Sunday service" />
 				</div>
 
-				<div class="field">
-					<label for="campaignId">Campaign</label>
-					<select id="campaignId" name="campaignId">
-						<option value="">No campaign</option>
-						{#each data.campaigns as campaign}
-							<option value={campaign.id}>{campaign.name}</option>
-						{/each}
-					</select>
-					<p class="hint">Campaign codes redirect to the campaign link. Other codes use their own link.</p>
-				</div>
+				<fieldset class="field">
+					<legend>Link mode</legend>
+					<div class="segmented">
+						<label><input type="radio" name="track-mode" value={true} bind:group={tracked} /><span>Tracked (/r/ link)</span></label>
+						<label><input type="radio" name="track-mode" value={false} bind:group={tracked} /><span>Direct (no tracking)</span></label>
+					</div>
+					<p class="hint">
+						{tracked
+							? 'Creates a /r/ short link that logs scans before redirecting.'
+							: 'Encodes your URL or content directly — no tracking redirect.'}
+					</p>
+				</fieldset>
+
+				{#if tracked}
+					<div class="field">
+						<label for="campaignId">Campaign</label>
+						<select id="campaignId" name="campaignId">
+							<option value="">No campaign</option>
+							{#each data.campaigns as campaign}
+								<option value={campaign.id}>{campaign.name}</option>
+							{/each}
+						</select>
+						<p class="hint">Campaign codes redirect to the campaign link. Other codes use their own link.</p>
+					</div>
+				{/if}
 			</div>
 
 			<div class="control-section">
@@ -242,7 +288,7 @@
 				</div>
 			</div>
 
-			<button type="submit" disabled={!payload}>Create tracked QR</button>
+			<button type="submit" disabled={!payload}>{tracked ? 'Create tracked QR' : 'Save direct QR'}</button>
 		</form>
 	</section>
 
@@ -251,7 +297,15 @@
 		<div class="stage-body">
 			<div class="qr-frame" hidden={!payload}><canvas class="qr" bind:this={previewCanvas} width={canvasSize(29)} height={canvasSize(29)}></canvas></div>
 			{#if payload}
-				<p class="hint">Live preview of the content. Create the code to get its short link, scan log, and downloadable files.</p>
+				<div class="actions">
+					<button type="button" onclick={saveDirectPng}>Download PNG</button>
+					<button type="button" class="secondary" onclick={saveDirectSvg}>Download SVG</button>
+				</div>
+				<p class="hint">
+					{tracked
+						? 'Live preview of your content. Save to get a /r/ tracked link and scan log, or download directly.'
+						: 'Direct QR preview — encodes your content directly with no tracking link.'}
+				</p>
 				<p class="hint">Error correction {effectiveEc(options)}{logo !== 'none' ? ', raised for the logo' : ''}</p>
 			{:else}
 				<p class="hint">Your QR code appears here as you type.</p>

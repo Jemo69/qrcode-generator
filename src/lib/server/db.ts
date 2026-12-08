@@ -55,6 +55,7 @@ function ready(): Promise<unknown> {
 				ec TEXT NOT NULL,
 				logo TEXT NOT NULL DEFAULT 'none',
 				logo_url TEXT,
+				tracked INTEGER NOT NULL DEFAULT 1,
 				created_at INTEGER NOT NULL
 			);
 			CREATE TABLE IF NOT EXISTS scans (
@@ -68,9 +69,12 @@ function ready(): Promise<unknown> {
 
 		for (const table of ['campaigns', 'codes'] as const) {
 			const info = await client.execute(`PRAGMA table_info(${table})`);
-			const hasUserId = info.rows.some((row) => String((row as Record<string, unknown>).name) === 'user_id');
-			if (!hasUserId) {
+			const cols = new Set(info.rows.map((row) => String((row as Record<string, unknown>).name)));
+			if (!cols.has('user_id')) {
 				await client.execute(`ALTER TABLE ${table} ADD COLUMN user_id TEXT REFERENCES users(id)`);
+			}
+			if (table === 'codes' && !cols.has('tracked')) {
+				await client.execute(`ALTER TABLE codes ADD COLUMN tracked INTEGER NOT NULL DEFAULT 1`);
 			}
 		}
 	})();
@@ -199,13 +203,14 @@ export interface CodeInput {
 	ec: EcLevel;
 	logo: LogoChoice;
 	logoUrl: string | null;
+	tracked: boolean;
 }
 
 export async function createCode(userId: string, input: CodeInput): Promise<Code> {
 	const id = await uniqueId('codes');
 	await run(
-		`INSERT INTO codes (id, user_id, campaign_id, label, type, content, fg, bg, modules, ec, logo, logo_url, created_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		`INSERT INTO codes (id, user_id, campaign_id, label, type, content, fg, bg, modules, ec, logo, logo_url, tracked, created_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		[
 			id,
 			userId,
@@ -219,6 +224,7 @@ export async function createCode(userId: string, input: CodeInput): Promise<Code
 			input.ec,
 			input.logo,
 			input.logoUrl,
+			input.tracked ? 1 : 0,
 			Date.now()
 		]
 	);

@@ -12,6 +12,8 @@
 	let message = $state('');
 
 	const code = $derived(data.code);
+	const isTracked = $derived(code.tracked !== 0);
+	const qrTarget = $derived(isTracked ? shortUrl : code.content);
 	const options = $derived({
 		fg: code.fg,
 		bg: code.bg,
@@ -64,14 +66,14 @@
 		const target = canvas;
 		const settings = options;
 		if (!target) return;
-		renderQr(target, shortUrl || `loading/${code.id}`, settings)
+		renderQr(target, qrTarget || `loading/${code.id}`, settings)
 			.then(() => (message = ''))
 			.catch((cause) => (message = String(cause)));
 	});
 
 	async function saveSvg() {
 		try {
-			const svg = await renderSvg(shortUrl, options, logoData);
+			const svg = await renderSvg(qrTarget, options, logoData);
 			downloadSvg(svg, `qrcode-${code.id}.svg`);
 		} catch (cause) {
 			message = String(cause);
@@ -79,8 +81,8 @@
 	}
 
 	async function copyLink() {
-		await navigator.clipboard.writeText(shortUrl);
-		message = 'Short link copied.';
+		await navigator.clipboard.writeText(qrTarget);
+		message = isTracked ? 'Short link copied.' : 'Content copied.';
 	}
 
 	function confirmDelete(event: SubmitEvent) {
@@ -100,7 +102,7 @@
 			<div class="actions">
 				<button onclick={() => { if (canvas) downloadPng(canvas, `qrcode-${code.id}.png`); recordLocalDownload(); }}>Download PNG</button>
 				<button class="secondary" onclick={() => { saveSvg(); recordLocalDownload(); }}>Download SVG</button>
-				<button class="secondary" onclick={copyLink}>Copy short link</button>
+				<button class="secondary" onclick={copyLink}>{isTracked ? 'Copy short link' : 'Copy content'}</button>
 			</div>
 			{#if message}
 				<p class="hint">{message}</p>
@@ -111,14 +113,20 @@
 	<section class="panel">
 		<h2>Details</h2>
 		<div class="stat-grid">
-			<div class="card"><strong>{code.scans}</strong><span>Scans logged</span></div>
-			<div class="card"><strong>{code.campaign_name ?? 'None'}</strong><span>Campaign</span></div>
+			{#if isTracked}
+				<div class="card"><strong>{code.scans}</strong><span>Scans logged</span></div>
+				<div class="card"><strong>{code.campaign_name ?? 'None'}</strong><span>Campaign</span></div>
+			{:else}
+				<div class="card"><strong>Direct</strong><span>No tracking link</span></div>
+			{/if}
 		</div>
-		<div class="field">
-			<label for="short-link">Short link</label>
-			<input id="short-link" type="text" readonly value={shortUrl} />
-			<p class="hint">Scanning logs the visit, then redirects to the link or shows the stored content.</p>
-		</div>
+		{#if isTracked}
+			<div class="field">
+				<label for="short-link">Short link</label>
+				<input id="short-link" type="text" readonly value={shortUrl} />
+				<p class="hint">Scanning logs the visit, then redirects to the link or shows the stored content.</p>
+			</div>
+		{/if}
 		<div class="field">
 			<label for="encoded-content">Encoded content</label>
 			<textarea id="encoded-content" readonly rows="3">{code.content}</textarea>
