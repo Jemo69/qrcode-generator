@@ -13,12 +13,8 @@ export const actions: Actions = {
 		const user = requireUser(locals.user, url.pathname);
 		const data = await request.formData();
 		const name = String(data.get('name') ?? '').trim();
-		const targetUrl = String(data.get('targetUrl') ?? '').trim();
 		if (!name) return fail(400, { message: 'Give the campaign a name.' });
-		if (!/^https?:\/\//i.test(targetUrl)) {
-			return fail(400, { message: 'Target must start with http:// or https://' });
-		}
-		await createCampaign(user.id, name, targetUrl);
+		await createCampaign(user.id, name);
 		redirect(303, '/campaigns');
 	},
 	archive: async ({ request, locals, url }) => {

@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getCampaign, getCode, logScan } from '../../../lib/server/db';
+import { getCode, logScan } from '../../../lib/server/db';
 
 function escapeHtml(value: string): string {
 	return value.replace(
@@ -43,8 +43,6 @@ export const GET: RequestHandler = async ({ params, cookies }) => {
 	}
 	await logScan(code.id, visitor);
 
-	const campaign = code.campaign_id ? await getCampaign(code.campaign_id) : null;
-	if (campaign) redirect(302, campaign.target_url, { external: true });
 	if (code.type === 'url' && /^https?:\/\//i.test(code.content)) {
 		redirect(302, code.content, { external: true });
 	}

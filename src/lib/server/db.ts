@@ -160,20 +160,18 @@ export async function listCampaigns(
 
 export async function createCampaign(
 	userId: string,
-	name: string,
-	targetUrl: string
+	name: string
 ): Promise<Campaign> {
 	const campaign: Campaign = {
 		id: await uniqueId('campaigns'),
 		user_id: userId,
 		name,
-		target_url: targetUrl,
 		created_at: Date.now(),
 		archived: 0
 	};
 	await run(
-		'INSERT INTO campaigns (id, user_id, name, target_url, created_at, archived) VALUES (?, ?, ?, ?, ?, 0)',
-		[campaign.id, userId, campaign.name, campaign.target_url, campaign.created_at]
+		"INSERT INTO campaigns (id, user_id, name, target_url, created_at, archived) VALUES (?, ?, ?, '', ?, 0)",
+		[campaign.id, userId, campaign.name, campaign.created_at]
 	);
 	return campaign;
 }

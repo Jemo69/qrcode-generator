@@ -187,7 +187,7 @@
 								<option value={campaign.id}>{campaign.name}</option>
 							{/each}
 						</select>
-						<p class="hint">Campaign codes redirect to the campaign link. Other codes use their own link.</p>
+						<p class="hint">Optional — group this tracked QR code under a campaign.</p>
 					</div>
 				{/if}
 			</div>
