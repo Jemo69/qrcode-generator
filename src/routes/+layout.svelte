@@ -1,16 +1,24 @@
 <script lang="ts">
 	import favicon from '../lib/assets/favicon.svg';
 	import { page } from '$app/state';
+	import type { LayoutProps } from './$types';
 	import '../app.css';
 
-	let { children } = $props();
+	let { data, children }: LayoutProps = $props();
 	let scrolled = $state(false);
 
-	const links = [
+	const appLinks = [
 		{ href: '/', label: 'Generator' },
 		{ href: '/campaigns', label: 'Campaigns' },
 		{ href: '/codes', label: 'QR codes' }
 	];
+
+	const authLinks = [
+		{ href: '/login', label: 'Log in' },
+		{ href: '/signup', label: 'Sign up' }
+	];
+
+	let links = $derived(data.user ? appLinks : authLinks);
 
 	function isCurrent(href: string): boolean {
 		return (
@@ -41,6 +49,13 @@
 				href={link.href}>{link.label}</a
 			>
 		{/each}
+		{#if data.user}
+			<form method="POST" action="/logout" class="nav-logout">
+				<button type="submit" class="nav-link-btn" title={`Signed in as ${data.user.email}`}>
+					Log out
+				</button>
+			</form>
+		{/if}
 	</nav>
 </header>
 

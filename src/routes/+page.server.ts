@@ -3,18 +3,23 @@ import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { createCode, getCampaign, listCampaigns } from '../lib/server/db';
+import { requireUser } from '../lib/server/auth';
+import { createCode, getCampaignForUser, listCampaigns } from '../lib/server/db';
 import type { CodeType, EcLevel, LogoChoice } from '../lib/types';
 
 const TYPES: CodeType[] = ['url', 'text', 'wifi', 'email', 'phone'];
 const ECS: EcLevel[] = ['L', 'M', 'Q', 'H'];
 
-export const load: PageServerLoad = async () => ({
-	campaigns: (await listCampaigns()).filter((campaign) => !campaign.archived)
-});
+export const load: PageServerLoad = async ({ locals, url }) => {
+	const user = requireUser(locals.user, url.pathname);
+	return {
+		campaigns: (await listCampaigns(user.id)).filter((campaign) => !campaign.archived)
+	};
+};
 
 export const actions: Actions = {
-	create: async ({ request }) => {
+	create: async ({ request, locals, url }) => {
+		const user = requireUser(locals.user, url.pathname);
 		const data = await request.formData();
 		const type = String(data.get('type') ?? '') as CodeType;
 		const content = String(data.get('content') ?? '').trim();
@@ -26,7 +31,7 @@ export const actions: Actions = {
 		if (type === 'url' && !/^https?:\/\//i.test(content)) {
 			return fail(400, { message: 'A URL must start with http:// or https://' });
 		}
-		if (campaignId && !(await getCampaign(campaignId))) {
+		if (campaignId && !(await getCampaignForUser(user.id, campaignId))) {
 			return fail(400, { message: 'Campaign not found.' });
 		}
 
@@ -63,7 +68,7 @@ export const actions: Actions = {
 			logoUrl = `/logos/custom/${name}`;
 		}
 
-		const code = await createCode({
+		const code = await createCode(user.id, {
 			campaignId,
 			label: label || `${type} code`,
 			type,
