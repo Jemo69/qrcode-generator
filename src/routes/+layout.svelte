@@ -41,7 +41,7 @@
 
 <header class="topbar" class:scrolled>
 	<a class="brand" href="/">QR<span class="slash">/</span>Studio</a>
-	<nav>
+	<nav aria-label="Primary">
 		{#each links as link}
 			<a
 				class:active={isCurrent(link.href)}

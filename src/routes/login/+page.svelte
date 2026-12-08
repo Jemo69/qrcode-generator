@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
+	import AuthShell from '../../lib/components/AuthShell.svelte';
+	import PasswordField from '../../lib/components/PasswordField.svelte';
 
 	let { data, form }: PageProps = $props();
 </script>
@@ -8,16 +10,16 @@
 	<title>Log in — QR/Studio</title>
 </svelte:head>
 
-<div class="masthead">
-	<h1>Log in</h1>
-	<p>Sign in to create QR codes, manage campaigns, and view your scan stats.</p>
-</div>
-
-<section class="panel auth-panel">
+<AuthShell
+	mode="login"
+	title="Log in"
+	subtitle="Sign in to create QR codes, manage campaigns, and view your scan stats."
+	redirectTo={data.redirectTo}
+>
 	<form method="POST">
 		<input type="hidden" name="redirectTo" value={data.redirectTo} />
 		{#if form && 'message' in form && form.message}
-			<p class="error">{form.message}</p>
+			<p class="error" role="alert">{form.message}</p>
 		{/if}
 		<div class="field">
 			<label for="email">Email</label>
@@ -31,20 +33,13 @@
 				required
 			/>
 		</div>
-		<div class="field">
-			<label for="password">Password</label>
-			<input
-				id="password"
-				name="password"
-				type="password"
-				autocomplete="current-password"
-				placeholder="Your password"
-				required
-			/>
-		</div>
-		<button type="submit">Log in</button>
+		<PasswordField
+			id="password"
+			name="password"
+			label="Password"
+			autocomplete="current-password"
+			placeholder="Your password"
+		/>
+		<button class="auth-submit" type="submit">Log in</button>
 	</form>
-	<p class="hint auth-switch">
-		Don't have an account? <a href="/signup">Sign up</a>
-	</p>
-</section>
+</AuthShell>

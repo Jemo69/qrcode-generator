@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
+	import AuthShell from '../../lib/components/AuthShell.svelte';
+	import PasswordField from '../../lib/components/PasswordField.svelte';
 
 	let { data, form }: PageProps = $props();
 </script>
@@ -8,16 +10,16 @@
 	<title>Sign up — QR/Studio</title>
 </svelte:head>
 
-<div class="masthead">
-	<h1>Sign up</h1>
-	<p>Create an account to save your QR codes, campaigns, and scan history.</p>
-</div>
-
-<section class="panel auth-panel">
+<AuthShell
+	mode="signup"
+	title="Sign up"
+	subtitle="Create an account to save your QR codes, campaigns, and scan history."
+	redirectTo={data.redirectTo}
+>
 	<form method="POST">
 		<input type="hidden" name="redirectTo" value={data.redirectTo} />
 		{#if form && 'message' in form && form.message}
-			<p class="error">{form.message}</p>
+			<p class="error" role="alert">{form.message}</p>
 		{/if}
 		<div class="field">
 			<label for="email">Email</label>
@@ -31,33 +33,22 @@
 				required
 			/>
 		</div>
-		<div class="field">
-			<label for="password">Password</label>
-			<input
-				id="password"
-				name="password"
-				type="password"
-				autocomplete="new-password"
-				minlength="8"
-				placeholder="At least 8 characters"
-				required
-			/>
-		</div>
-		<div class="field">
-			<label for="confirmPassword">Confirm password</label>
-			<input
-				id="confirmPassword"
-				name="confirmPassword"
-				type="password"
-				autocomplete="new-password"
-				minlength="8"
-				placeholder="Repeat your password"
-				required
-			/>
-		</div>
-		<button type="submit">Create account</button>
+		<PasswordField
+			id="password"
+			name="password"
+			label="Password"
+			autocomplete="new-password"
+			minlength={8}
+			placeholder="8+ characters"
+		/>
+		<PasswordField
+			id="confirmPassword"
+			name="confirmPassword"
+			label="Confirm password"
+			autocomplete="new-password"
+			minlength={8}
+			placeholder="Repeat password"
+		/>
+		<button class="auth-submit" type="submit">Create account</button>
 	</form>
-	<p class="hint auth-switch">
-		Already have an account? <a href="/login">Log in</a>
-	</p>
-</section>
+</AuthShell>

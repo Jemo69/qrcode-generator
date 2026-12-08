@@ -156,12 +156,117 @@ nav a.active {
 	background: var(--accent-soft);
 }
 
-.auth-panel {
-	max-width: 460px;
+.password-wrap {
+	display: flex;
+	align-items: stretch;
+	gap: 8px;
+}
+
+.password-wrap input {
+	flex: 1;
+	min-width: 0;
+}
+
+.password-toggle {
+	flex: none;
+	min-height: 44px;
+	padding: 0 14px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--surface-soft);
+	color: var(--ink);
+	font-size: var(--text-base);
+	font-weight: 600;
+	cursor: pointer;
+	transform: none;
+	box-shadow: none;
+}
+
+.password-toggle:hover:not(:disabled),
+.password-toggle:active:not(:disabled) {
+	color: var(--accent-deep);
+	border-color: var(--accent);
+	background: var(--accent-soft);
+	transform: none;
+	box-shadow: none;
+}
+
+.auth-submit {
+	width: 100%;
+	min-height: 46px;
 }
 
 .auth-switch {
 	margin-top: 18px;
+	text-align: center;
+}
+
+.auth-stage {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 22px;
+}
+
+.auth-preview {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	padding: 18px;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 12px;
+}
+
+.auth-qr-tile {
+	flex: none;
+	width: 79px;
+	height: 79px;
+	padding: 8px;
+	border-radius: 10px;
+	color: var(--ink);
+}
+
+.auth-preview-copy h2 {
+	margin-bottom: 4px;
+}
+
+.auth-preview-copy p {
+	color: var(--muted);
+	font-size: var(--text-sm);
+}
+
+.auth-points {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.auth-points li {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding-top: 12px;
+	border-top: 1px solid var(--line);
+}
+
+.auth-points li:first-child {
+	padding-top: 0;
+	border-top: 0;
+}
+
+.auth-points strong {
+	font-size: var(--text-base);
+	font-weight: 700;
+	color: var(--ink);
+}
+
+.auth-points span {
+	font-size: var(--text-sm);
+	color: var(--muted);
 }
 
 main {
@@ -283,6 +388,7 @@ p {
 .field input[type='text'],
 .field input[type='url'],
 .field input[type='email'],
+.field input[type='password'],
 .field input[type='tel'],
 .field textarea,
 .field select {
@@ -687,6 +793,20 @@ footer.site {
 	font-size: var(--text-sm);
 }
 
+.grid:has(> .auth-stage) > .panel {
+	align-self: start;
+}
+
+@media (max-width: 900px) {
+	.grid:has(> .auth-stage) {
+		grid-template-columns: 1fr;
+	}
+
+	.stage.auth-stage {
+		display: none;
+	}
+}
+
 @media (min-width: 761px) and (min-height: 780px) {
 	.stage-body {
 		position: sticky;
@@ -695,6 +815,10 @@ footer.site {
 }
 
 @media (max-width: 760px) {
+	.field :is(input:not([type='color'], [type='range'], [type='checkbox'], [type='file']), textarea, select) {
+		font-size: 1rem;
+	}
+
 	.stage {
 		order: -1;
 	}

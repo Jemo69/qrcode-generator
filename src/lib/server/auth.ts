@@ -2,7 +2,10 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { redirect } from '@sveltejs/kit';
 import type { Cookies } from '@sveltejs/kit';
 import { createSession, deleteSession, getUserBySession } from './db';
+import { safeRedirect } from './redirect';
 import type { PublicUser } from '../types';
+
+export { safeRedirect };
 
 export const SESSION_COOKIE = 'qr_session';
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
@@ -19,10 +22,6 @@ export function verifyPassword(password: string, stored: string): boolean {
 	const candidate = scryptSync(password, salt, 64);
 	const expected = Buffer.from(key, 'hex');
 	return expected.length === candidate.length && timingSafeEqual(candidate, expected);
-}
-
-export function safeRedirect(value: string): string {
-	return value.startsWith('/') && !value.startsWith('//') ? value : '/';
 }
 
 export async function startSession(
