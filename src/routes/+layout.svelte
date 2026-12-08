@@ -6,6 +6,7 @@
 
 	let { data, children }: LayoutProps = $props();
 	let scrolled = $state(false);
+	let dark = $state(false);
 
 	const appLinks = [
 		{ href: '/', label: 'Generator' },
@@ -28,11 +29,21 @@
 	}
 
 	$effect(() => {
+		dark = document.documentElement.dataset.theme === 'dark';
 		const update = () => (scrolled = window.scrollY > 8);
 		window.addEventListener('scroll', update, { passive: true });
 		update();
 		return () => window.removeEventListener('scroll', update);
 	});
+
+	function toggleTheme() {
+		dark = !dark;
+		const next = dark ? 'dark' : 'light';
+		document.documentElement.dataset.theme = next;
+		try {
+			localStorage.setItem('qr_theme', next);
+		} catch {}
+	}
 </script>
 
 <svelte:head>
@@ -56,6 +67,15 @@
 				</button>
 			</form>
 		{/if}
+		<button
+			type="button"
+			class="nav-link-btn"
+			aria-pressed={dark}
+			aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+			onclick={toggleTheme}
+		>
+			{dark ? 'Light' : 'Dark'}
+		</button>
 	</nav>
 </header>
 
